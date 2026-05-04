@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>NexusS7 ✨ AI Premium</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-page: #0f0f0f;
+            --bg-surface: #1e1e1e;
+            --bg-sidebar: #1a1a1a;
+            --text-primary: #e1e1e1;
+            --text-secondary: #a0a0a0;
+            --border: #2d2d2d;
+            --accent: #10a37f;
+            --user-bubble: #2d2d2d;
+            --bot-bubble: #1e1e1e;
+            --link-color: #3b82f6;
+            --code-bg: #282c34;
+            --quote-bg: #2a2a2a;
+            --quote-border: #5a5a5a;
+            --toggle-off: #4a4a4a;
+            --toggle-on: #10a37f;
+            --danger: #ef4444;
+            --gold: #f59e0b;
+        }
+
+        body.light {
+            --bg-page: #f7f7f8;
+            --bg-surface: #ffffff;
+            --bg-sidebar: #f7f7f8;
+            --text-primary: #2d2d2d;
+            --text-secondary: #6e6e6e;
+            --border: #e0e0e0;
+            --user-bubble: #e6e6e6;
+            --bot-bubble: #f1f3f5;
+            --code-bg: #f8f9fa;
+            --quote-bg: #f5f5f5;
+            --quote-border: #c0c0c0;
+            --toggle-off: #c0c0c0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* LOADING SCREEN PREMIUM */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #0f172a, #1e1b4b);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            transition: opacity 0.5s ease;
+        }
+        .loading-screen.hide { opacity: 0; visibility: hidden; }
+        .nexus-logo {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #10a37f, #1a7f64, #f59e0b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 1.5rem;
+            animation: pulseLogo 1.5s infinite;
+        }
+        @keyframes pulseLogo {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.02); }
+        }
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(16, 163, 127, 0.2);
+            border-top: 3px solid #10a37f;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .loading-progress {
+            width: 200px;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        .loading-progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #10a37f, #f59e0b);
+            border-radius: 4px;
+            transition: width 0.1s linear;
+        }
+        .loading-text {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 280px;
+            background: var(--bg-sidebar);
+            z-index: 1500;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar.open { transform: translateX(0); }
+        .sidebar-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 1499;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .sidebar-overlay.open { visibility: visible; opacity: 1; }
+        .sidebar-header { 
+            padding: 20px 16px; 
+            border-bottom: 1px solid var(--border);
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #10a37f, #1a7f64);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .new-chat-btn {
+            width: calc(100% - 32px);
+            margin: 16px;
+            padding: 14px;
+            background: var(--accent);
+            border: none;
+            border-radius: 32px;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .new-chat-gold {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            animation: goldPulse 1s infinite;
+        }
+        @keyframes goldPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; transform: scale(1.02); }
+        }
+        .chat-list { 
+            flex: 1; 
+            overflow-y: auto; 
+            padding: 8px; 
+        }
+        .chat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-bottom: 4px;
+            font-size: 0.9rem;
+        }
+        .chat-item.active { background: var(--border); }
+        .chat-item .chat-name { 
+            flex: 1; 
+            font-size: 0.9rem; 
+            white-space: nowrap; 
+            overflow: hidden; 
+            text-overflow: ellipsis; 
+            color: var(--text-primary);
+        }
+        .chat-item .delete-chat { 
+            background: transparent; 
+            border: none; 
+            color: var(--text-secondary); 
+            font-size: 1.1rem; 
+            cursor: pointer; 
+            padding: 4px 8px;
+            border-radius: 8px;
+            opacity: 0.6;
+            transition: 0.2s;
+        }
+        .chat-item .delete-chat:hover { opacity: 1; color: var(--danger); }
+        .sidebar-footer { 
+            padding: 16px; 
+            border-top: 1px solid var(--border); 
+        }
+        .menu-item { 
+            padding: 14px 16px; 
+            cursor: pointer; 
+            border-radius: 12px; 
+            margin-bottom: 6px; 
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            background: transparent;
+            transition: background 0.2s;
+        }
+        .menu-item:hover, .menu-item:active { background: var(--border); }
+        .toggle-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--toggle-off);
+            transition: 0.3s;
+            border-radius: 26px;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+        input:checked + .toggle-slider {
+            background-color: var(--toggle-on);
+        }
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+        
+        .admin-email {
+            padding: 12px 16px;
+            text-align: center;
+            border-top: 1px solid var(--border);
+            margin-top: 10px;
+        }
+        .admin-email a {
+            color: #3b82f6;
+            text-decoration: none;
+            font-size: 0.75rem;
+        }
+
+        .timer-bar {
+            background: rgba(239, 68, 68, 0.95);
+            color: white;
+            padding: 10px 12px;
+            font-size: 0.85rem;
+            text-align: center;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--bg-surface);
+        }
+
+        .header {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg-surface);
+            flex-shrink: 0;
+        }
+        .menu-btn { 
+            background: transparent; 
+            border: none; 
+            font-size: 1.6rem; 
+            cursor: pointer; 
+            padding: 8px; 
+            border-radius: 8px; 
+            color: var(--text-primary); 
+        }
+        .logo { 
+            font-weight: 700; 
+            font-size: 1.2rem; 
+            flex: 1; 
+            background: linear-gradient(135deg, #10a37f, #1a7f64);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            scroll-behavior: smooth;
+            position: relative;
+        }
+        .empty-chat-placeholder {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+        .empty-chat-placeholder.hide { display: none; }
+        
+        .start-chat-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #10a37f, #1a7f64, #f59e0b);
+            border: none;
+            border-radius: 40px;
+            padding: 14px 32px;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            animation: rgbGlow 1.5s infinite;
+            z-index: 10;
+            white-space: nowrap;
+        }
+        @keyframes rgbGlow {
+            0% { box-shadow: 0 0 5px #10a37f; }
+            33% { box-shadow: 0 0 15px #f59e0b; }
+            66% { box-shadow: 0 0 10px #a855f7; }
+            100% { box-shadow: 0 0 5px #10a37f; }
+        }
+        .start-chat-btn.hide { display: none; }
+
+        .message-wrapper {
+            display: flex;
+            max-width: 100%;
+            position: relative;
+        }
+        .user-wrapper { justify-content: flex-end; }
+        .bot-wrapper { justify-content: flex-start; }
+        
+        .message {
+            display: flex;
+            flex-direction: column;
+            max-width: 90%;
+        }
+        .user-message .message { align-items: flex-end; }
+        .bot-message .message { align-items: flex-start; }
+        
+        .bubble {
+            padding: 12px 16px;
+            border-radius: 18px;
+            line-height: 1.5;
+            font-size: 0.9rem;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+        .user-message .bubble { background: var(--user-bubble); color: var(--text-primary); }
+        .bot-message .bubble { background: var(--bot-bubble); color: var(--text-primary); }
+
+        .bubble strong, .bubble b { font-weight: 700; color: inherit; }
+        .bubble h1 { font-size: 1.4rem; font-weight: 700; margin: 16px 0 12px 0; border-left: 4px solid var(--accent); padding-left: 12px; }
+        .bubble h2 { font-size: 1.2rem; font-weight: 600; margin: 12px 0 8px 0; border-left: 4px solid var(--accent); padding-left: 12px; }
+        .bubble em, .bubble i { font-style: italic; }
+        .bubble a { color: var(--link-color); text-decoration: none; }
+        .bubble blockquote {
+            border-left: 4px solid var(--quote-border);
+            background: var(--quote-bg);
+            padding: 12px 16px;
+            margin: 12px 0;
+            border-radius: 12px;
+            font-style: italic;
+            color: var(--text-secondary);
+        }
+        
+        .bubble ol { 
+            margin: 8px 0 8px 20px; 
+            padding-left: 0;
+            list-style: none;
+            counter-reset: item;
+        }
+        .bubble ol li { 
+            counter-increment: item; 
+            margin: 6px 0; 
+            position: relative; 
+            padding-left: 28px;
+        }
+        .bubble ol li::before { 
+            content: counter(item) "."; 
+            position: absolute; 
+            left: 0; 
+            color: var(--accent); 
+            font-weight: bold;
+        }
+        
+        .bubble ul { margin: 8px 0 8px 20px; padding-left: 0; list-style: none; }
+        .bubble ul li { margin: 6px 0; position: relative; padding-left: 20px; }
+        .bubble ul li::before { content: "•"; position: absolute; left: 0; color: var(--accent); font-weight: bold; }
+        
+        .bubble hr { margin: 16px 0; border: none; height: 1px; background: var(--border); }
+        
+        /* CODE BLOCK dengan COPY di pojok kanan atas */
+        .code-block-container {
+            margin: 12px 0;
+            border-radius: 12px;
+            background: var(--code-bg);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+        .code-header {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 5;
+        }
+        .copy-code-btn {
+            background: rgba(0,0,0,0.6);
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.7rem;
+            padding: 6px 10px;
+            border-radius: 20px;
+            color: #abb2bf;
+            transition: 0.2s;
+            backdrop-filter: blur(4px);
+        }
+        .copy-code-btn:active {
+            background: rgba(0,0,0,0.8);
+            transform: scale(0.95);
+        }
+        .copy-icon-book {
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+        .code-content-wrapper {
+            overflow-x: auto;
+            max-width: 100%;
+            padding: 14px;
+            padding-top: 45px;
+        }
+        .code-content-wrapper::-webkit-scrollbar {
+            height: 6px;
+        }
+        .code-content-wrapper::-webkit-scrollbar-track {
+            background: var(--border);
+            border-radius: 3px;
+        }
+        .code-content-wrapper::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 3px;
+        }
+        .code-content {
+            margin: 0;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            white-space: pre;
+            color: var(--code-text);
+        }
+        .code-content .keyword { color: #c678dd; font-weight: bold; }
+        .code-content .function { color: #61afef; }
+        .code-content .string { color: #98c379; }
+        .code-content .number { color: #d19a66; }
+        .code-content .comment { color: #5c6370; font-style: italic; }
+
+        /* SEARCH INDICATOR SILVER SHIMMER */
+        .search-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            font-style: italic;
+            background: linear-gradient(90deg, #a0a0a0, #e0e0e0, #a0a0a0);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shimmer 1.5s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .gallery-scroll {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding: 8px 0;
+        }
+        .gallery-item {
+            flex-shrink: 0;
+            width: 150px;
+            border-radius: 12px;
+            background: var(--code-bg);
+            cursor: pointer;
+        }
+        .gallery-item img { width: 100%; height: 130px; object-fit: cover; border-radius: 8px; }
+        .gallery-caption { padding: 5px; font-size: 0.6rem; text-align: center; }
+
+        .bot-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            margin-left: 4px;
+        }
+        .action-icon {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 40px;
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+        .action-icon:active { background: var(--border); transform: scale(0.95); }
+        .copy-icon-2box { display: inline-block; width: 18px; height: 18px; position: relative; }
+        .copy-icon-2box .back { position: absolute; top: 0; left: 0; width: 13px; height: 13px; background: currentColor; border-radius: 3px; opacity: 0.6; }
+        .copy-icon-2box .front { position: absolute; top: 4px; left: 4px; width: 13px; height: 13px; background: currentColor; border-radius: 3px; }
+        .speak-icon-1d { display: inline-flex; gap: 2px; align-items: center; }
+        .speak-icon-1d .bar { width: 3px; background: currentColor; border-radius: 1px; }
+        .speak-icon-1d .bar:nth-child(1) { height: 10px; }
+        .speak-icon-1d .bar:nth-child(2) { height: 14px; }
+        .speak-icon-1d .bar:nth-child(3) { height: 8px; }
+        .speak-icon-1d .bar:nth-child(4) { height: 16px; }
+
+        .typing-wave {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            padding: 8px 0;
+        }
+        .typing-wave span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            animation: waveOmbak 1.2s infinite ease-in-out;
+        }
+        .typing-wave span:nth-child(1) { background: #3b82f6; animation-delay: -0.3s; }
+        .typing-wave span:nth-child(2) { background: #10a37f; animation-delay: -0.15s; }
+        .typing-wave span:nth-child(3) { background: #3b82f6; animation-delay: 0s; }
+        @keyframes waveOmbak {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+            30% { transform: translateY(-12px); opacity: 1; }
+        }
+
+        .copy-toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            z-index: 1700;
+            animation: fadeOut 1.5s ease forwards;
+            pointer-events: none;
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            70% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+
+        .input-container {
+            padding: 12px 16px 20px;
+            border-top: 1px solid var(--border);
+            background: var(--bg-surface);
+            flex-shrink: 0;
+        }
+        .input-wrapper {
+            display: flex;
+            background: var(--bg-page);
+            border-radius: 32px;
+            padding: 8px 12px;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--border);
+        }
+        
+        .mic-icon {
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            color: var(--text-secondary);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .mic-icon.active {
+            color: #3b82f6;
+            background: rgba(59, 130, 246, 0.2);
+            animation: micPulse 1s infinite;
+        }
+        @keyframes micPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .photo-icon {
+            background: transparent;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            color: var(--text-secondary);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .input-wrapper textarea {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 10px 0;
+            resize: none;
+            outline: none;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            max-height: 120px;
+            transition: height 0.1s;
+        }
+        .input-wrapper textarea::placeholder {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        .send-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .send-btn.disabled, .send-btn.loading { opacity: 0.6; pointer-events: none; cursor: not-allowed; }
+        .send-btn.limited { background: var(--danger); animation: pulseRed 1s infinite; }
+        @keyframes pulseRed { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        .send-btn.loading { animation: rgbPulse 1.5s infinite; }
+        @keyframes rgbPulse { 0% { background: #10a37f; } 25% { background: #f59e0b; } 50% { background: #a855f7; } 75% { background: #3b82f6; } 100% { background: #10a37f; } }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .modal-overlay.show { visibility: visible; opacity: 1; }
+        .modal-popup {
+            background: var(--bg-surface);
+            width: 85%;
+            max-width: 320px;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.3);
+        }
+        .modal-popup h3 { margin-bottom: 12px; font-size: 1.2rem; color: var(--text-primary); }
+        .modal-popup input {
+            width: 100%;
+            padding: 12px;
+            margin: 16px 0;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-page);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        .modal-popup .help-link {
+            display: block;
+            text-align: center;
+            margin-top: 8px;
+            font-size: 0.8rem;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
+        .modal-actions button {
+            padding: 12px 24px;
+            border-radius: 30px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .btn-cancel { background: var(--border); color: var(--text-primary); }
+        .btn-rename { background: #3b82f6; color: white; }
+        .btn-delete { background: #ef4444; color: white; }
+        .voice-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            cursor: pointer;
+            border-radius: 12px;
+            margin: 6px 0;
+            color: var(--text-primary);
+        }
+        .voice-option.selected { background: var(--accent); color: white; }
+        
+        .source-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(16, 163, 127, 0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            margin-top: 8px;
+            cursor: pointer;
+        }
+        .source-link:hover {
+            background: rgba(16, 163, 127, 0.2);
+        }
+        .source-icon {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #3b82f6;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            color: white;
+        }
+        
+        .image-preview {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 12px;
+            margin-top: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="nexus-logo">⚡ NexusS7</div>
+        <div class="loading-spinner"></div>
+        <div class="loading-progress">
+            <div class="loading-progress-fill" id="loadingFill"></div>
+        </div>
+        <div class="loading-text" id="loadingText">Memulai...</div>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">⚡ NexusS7</div>
+        <button class="new-chat-btn" id="sidebarNewChatBtn">+ Chat Baru</button>
+        <div class="chat-list" id="chatList"></div>
+        <div class="sidebar-footer">
+            <div class="menu-item" id="menuDarkMode">🌙 Mode Gelap/Terang</div>
+            <div class="menu-item toggle-item" id="menuLocationToggle"><span>📍 Deteksi Lokasi</span><label class="toggle-switch"><input type="checkbox" id="locationToggle"><span class="toggle-slider"></span></label></div>
+            <div class="menu-item" id="menuVoiceSettings">🔊 Suara AI</div>
+            <div class="menu-item" id="menuChangeApiKey">🔑 Ganti API Key</div>
+            <div class="menu-item" id="menuChangeName">👤 Ganti Nama Saya</div>
+            <div class="menu-item" id="menuAbout">ℹ️ Tentang NexusS7</div>
+            <div class="admin-email">
+                <a href="mailto:adminnexus17@gmail.com?subject=Laporan%20NexusS7&body=Halo%20Admin%2C%0A%0ASaya%20ingin%20melaporkan%3A">📧 adminnexus17@gmail.com</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="app" id="mainApp" style="display: none;">
+        <div class="header">
+            <button class="menu-btn" id="menuBtn">☰</button>
+            <div class="logo">NexusS7</div>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="empty-chat-placeholder" id="emptyPlaceholder" style="display: none;">
+                <div>✨ NexusS7 siap membantu</div>
+                <div style="font-size:0.8rem;">Klik Mulai Obrolan untuk memulai</div>
+            </div>
+            <button class="start-chat-btn" id="startChatBtn">✨ Mulai Obrolan</button>
+        </div>
+        <div class="input-container" id="inputContainer" style="display: none;">
+            <div class="input-wrapper">
+                <button class="mic-icon" id="voiceBtn">🎙️</button>
+                <button class="photo-icon" id="imageBtn">+</button>
+                <textarea id="messageInput" rows="1" placeholder="Ketik Pesan..."></textarea>
+                <button class="send-btn" id="sendBtn">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="voiceModal" class="modal-overlay"><div class="modal-popup"><h3>🔊 Pilih Suara AI</h3><div id="voiceList"></div><div class="modal-actions"><button class="btn-cancel" id="closeVoiceModal">Tutup</button></div></div></div>
+    <div id="renameModal" class="modal-overlay"><div class="modal-popup"><h3>✏️ Ganti Nama Chat</h3><input id="renameInput" placeholder="Nama baru"><div class="modal-actions"><button class="btn-cancel" id="cancelRenameBtn">Batal</button><button class="btn-rename" id="confirmRenameBtn">Ganti</button></div></div></div>
+    <div id="deleteConfirmModal" class="modal-overlay"><div class="modal-popup"><h3>⚠️ Hapus Percakapan</h3><p class="warning-text">Yakin ingin menghapus percakapan ini?</p><div class="modal-actions"><button class="btn-cancel" id="cancelDeleteBtn">Batal</button><button class="btn-delete" id="confirmDeleteBtn">Hapus</button></div></div></div>
+    <div id="actionModal" class="modal-overlay"><div class="modal-popup"><h3>Pilih Aksi</h3><div class="modal-actions" style="flex-direction:column"><button class="btn-rename" id="actionRenameBtn">✏️ Ganti Nama</button><button class="btn-delete" id="actionDeleteBtn">🗑️ Hapus</button><button class="btn-cancel" id="actionCancelBtn">Batal</button></div></div></div>
+    <div id="nameModal" class="modal-overlay"><div class="modal-popup"><h3>👤 Ganti Nama Panggilan</h3><input id="userNameInput" placeholder="Masukkan nama panggilanmu"><div class="modal-actions"><button class="btn-cancel" id="closeNameModal">Batal</button><button class="btn-rename" id="saveNameBtn">Simpan</button></div></div></div>
+    <div id="apiKeyModal" class="modal-overlay"><div class="modal-popup"><h3>🔑 Ganti API Key</h3><input id="apiKeyInput" placeholder="Masukkan Groq API Key (gsk_...)"><div class="help-link"><a href="https://console.groq.com" target="_blank" style="color:#3b82f6;">📋 Dapatkan API Key di sini</a></div><div class="modal-actions"><button class="btn-cancel" id="closeApiKeyModal">Batal</button><button class="btn-rename" id="saveApiKeyBtn">Simpan</button></div></div></div>
+
+    <script>
+        // ========== LOADING ANIMASI ==========
+        const loadingFill = document.getElementById('loadingFill');
+        const loadingText = document.getElementById('loadingText');
+        let loadingProgress = 0;
+        const loadingInterval = setInterval(() => {
+            loadingProgress += 4;
+            if (loadingProgress >= 100) {
+                loadingProgress = 100;
+                clearInterval(loadingInterval);
+            }
+            loadingFill.style.width = loadingProgress + '%';
+            if (loadingProgress < 30) loadingText.textContent = 'Menyalakan Nexus...';
+            else if (loadingProgress < 60) loadingText.textContent = 'Memuat memori...';
+            else if (loadingProgress < 90) loadingText.textContent = 'Hampir siap...';
+            else loadingText.textContent = 'Siap! ✨';
+        }, 50);
+        
+        setTimeout(() => {
+            document.getElementById('loadingScreen').classList.add('hide');
+            setTimeout(() => {
+                document.getElementById('loadingScreen').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'flex';
+                checkFirstTime();
+            }, 500);
+        }, 2000);
+        
+        function getCurrentDateTime() {
+            const now = new Date();
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            return `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()} - ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+        }
+        
+        let globalUserName = localStorage.getItem('nexus_global_username') || "";
+        let API_KEY = localStorage.getItem('groq_key_encrypted') || "";
+        let sessions = JSON.parse(localStorage.getItem('nexus_sessions') || '{}');
+        let currentSessionId = localStorage.getItem('nexus_current_session') || null;
+        let isDarkMode = localStorage.getItem('nexus_darkMode') !== 'false';
+        let isAITyping = false, isListening = false, recognition = null;
+        let hasStarted = localStorage.getItem('nexus_started') === 'true';
+        
+        let locationEnabled = localStorage.getItem('location_enabled') === 'true';
+        let userLocation = localStorage.getItem('user_location') || null;
+        
+        let selectedVoice = localStorage.getItem('nexus_voice') || '';
+        let availableVoices = [];
+        let voicesReady = false;
+        
+        let limitUntil = localStorage.getItem('nexus_limit_until') ? parseInt(localStorage.getItem('nexus_limit_until')) : 0;
+        let timerInterval = null;
+        
+        // Inisialisasi sessions
+        if (Object.keys(sessions).length === 0) {
+            let nid = Date.now().toString();
+            sessions[nid] = { name: "Chat Baru", messages: [], createdAt: new Date().toISOString() };
+            currentSessionId = nid;
+        }
+        if (!currentSessionId || !sessions[currentSessionId]) {
+            currentSessionId = Object.keys(sessions)[0];
+        }
+        
+        function saveSessions() { localStorage.setItem('nexus_sessions', JSON.stringify(sessions)); localStorage.setItem('nexus_current_session', currentSessionId); }
+        function saveCurrentSession() { localStorage.setItem('nexus_current_session', currentSessionId); }
+        
+        // DOM Elements
+        const chatDiv = document.getElementById('chatMessages');
+        const emptyPlaceholder = document.getElementById('emptyPlaceholder');
+        const startChatBtn = document.getElementById('startChatBtn');
+        const inputContainer = document.getElementById('inputContainer');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const menuBtn = document.getElementById('menuBtn');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const chatListDiv = document.getElementById('chatList');
+        const menuDarkMode = document.getElementById('menuDarkMode');
+        const menuVoiceSettings = document.getElementById('menuVoiceSettings');
+        const menuChangeApiKey = document.getElementById('menuChangeApiKey');
+        const menuAbout = document.getElementById('menuAbout');
+        const menuChangeName = document.getElementById('menuChangeName');
+        const sidebarNewChatBtn = document.getElementById('sidebarNewChatBtn');
+        const voiceBtn = document.getElementById('voiceBtn');
+        const imageBtn = document.getElementById('imageBtn');
+        const locationToggleCheckbox = document.getElementById('locationToggle');
+        
+        const voiceModal = document.getElementById('voiceModal');
+        const voiceListDiv = document.getElementById('voiceList');
+        const closeVoiceModal = document.getElementById('closeVoiceModal');
+        const renameModal = document.getElementById('renameModal');
+        const renameInput = document.getElementById('renameInput');
+        const cancelRenameBtn = document.getElementById('cancelRenameBtn');
+        const confirmRenameBtn = document.getElementById('confirmRenameBtn');
+        const deleteConfirmModal = document.getElementById('deleteConfirmModal');
+        const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+        const actionModal = document.getElementById('actionModal');
+        const actionRenameBtn = document.getElementById('actionRenameBtn');
+        const actionDeleteBtn = document.getElementById('actionDeleteBtn');
+        const actionCancelBtn = document.getElementById('actionCancelBtn');
+        const nameModal = document.getElementById('nameModal');
+        const userNameInput = document.getElementById('userNameInput');
+        const closeNameModal = document.getElementById('closeNameModal');
+        const saveNameBtn = document.getElementById('saveNameBtn');
+        const apiKeyModal = document.getElementById('apiKeyModal');
+        const apiKeyInput = document.getElementById('apiKeyInput');
+        const closeApiKeyModal = document.getElementById('closeApiKeyModal');
+        const saveApiKeyBtn = document.getElementById('saveApiKeyBtn');
+        
+        let pendingRenameId = null;
+        let actionChatId = null;
+        let pendingDeleteId = null;
+        
+        function closeSidebar() { sidebar.classList.remove('open'); sidebarOverlay.classList.remove('open'); }
+        function openSidebar() { sidebar.classList.add('open'); sidebarOverlay.classList.add('open'); }
+        menuBtn.onclick = openSidebar;
+        sidebarOverlay.onclick = closeSidebar;
+        
+        function updatePlaceholder() {
+            let msgs = sessions[currentSessionId]?.messages || [];
+            if (msgs.length === 0 && !hasStarted) {
+                emptyPlaceholder.style.display = 'block';
+                startChatBtn.style.display = 'block';
+                inputContainer.style.display = 'none';
+            } else if (msgs.length === 0 && hasStarted) {
+                emptyPlaceholder.style.display = 'block';
+                startChatBtn.style.display = 'block';
+                inputContainer.style.display = 'none';
+            } else {
+                emptyPlaceholder.style.display = 'none';
+                startChatBtn.style.display = 'none';
+                inputContainer.style.display = 'flex';
+            }
+        }
+        
+        function checkFirstTime() {
+            if (!hasStarted) {
+                updatePlaceholder();
+                showWelcomeMessage();
+            } else {
+                updatePlaceholder();
+                renderMessages();
+            }
+        }
+        
+        async function showWelcomeMessage() {
+            const welcomeMsg = `# ✨ Selamat Datang di NexusS7!
+
+**Halo!** Aku asisten AI yang siap membantumu dengan berbagai macam pertanyaan.
+
+---
+
+## 🚀 Langkah-langkah Memulai:
+
+1. **Dapatkan API Key Groq** (GRATIS!)
+   - Buka [console.groq.com](https://console.groq.com)
+   - Login dengan Google
+   - Klik "Create API Key"
+   - Copy kunci yang dimulai dengan \`gsk_\`
+
+2. **Masukkan API Key**
+   - Klik ☰ (menu) → **Ganti API Key**
+   - Paste key-mu dan simpan
+
+3. **Isi Nama Panggilan** (opsional)
+   - Klik ☰ → **Ganti Nama Saya**
+
+4. **Mulai Ngobrol!** ✨
+
+---
+
+> 💡 *Kamu juga bisa mengaktifkan Deteksi Lokasi di menu untuk fitur cuaca dan lokasi.*
+
+**Klik "Mulai Obrolan" untuk memulai!** 🚀`;
+            
+            sessions[currentSessionId].messages = [];
+            await addBotMessageWithTyping(welcomeMsg);
+            hasStarted = true;
+            localStorage.setItem('nexus_started', 'true');
+            updatePlaceholder();
+        }
+        
+        startChatBtn.onclick = () => {
+            hasStarted = true;
+            localStorage.setItem('nexus_started', 'true');
+            updatePlaceholder();
+            renderMessages();
+            addBotMessageWithTyping("✨ **Halo!** Aku NexusS7. Masukkan API Key Groq-mu di menu ☰ ya! Kalau belum punya, klik link di pengaturan untuk dapatkan gratis. 😊");
+        };
+        
+        function applyTheme() {
+            if (isDarkMode) document.body.classList.remove('light');
+            else document.body.classList.add('light');
+            localStorage.setItem('nexus_darkMode', isDarkMode);
+            menuDarkMode.innerHTML = isDarkMode ? '☀️ Mode Terang' : '🌙 Mode Gelap';
+        }
+        function toggleTheme() { isDarkMode = !isDarkMode; applyTheme(); closeSidebar(); }
+        menuDarkMode.onclick = toggleTheme;
+        applyTheme();
+        
+        if (locationToggleCheckbox) {
+            locationToggleCheckbox.checked = locationEnabled;
+            locationToggleCheckbox.onchange = function() {
+                locationEnabled = this.checked;
+                localStorage.setItem('location_enabled', locationEnabled);
+                if (locationEnabled) getUserLocation();
+            };
+        }
+        
+        menuChangeApiKey.onclick = () => {
+            apiKeyInput.value = '';
+            apiKeyModal.classList.add('show');
+            closeSidebar();
+        };
+        closeApiKeyModal.onclick = () => apiKeyModal.classList.remove('show');
+        saveApiKeyBtn.onclick = () => {
+            let key = apiKeyInput.value.trim();
+            if (key && key.startsWith('gsk_')) {
+                API_KEY = btoa(key);
+                localStorage.setItem('groq_key_encrypted', API_KEY);
+                addBotMessageWithTyping("✅ **API Key berhasil disimpan!** Sekarang kamu bisa ngobrol dengan Nexus. 😊");
+                apiKeyModal.classList.remove('show');
+            } else {
+                alert("API Key tidak valid! Harus dimulai dengan 'gsk_'");
+            }
+        };
+        
+        menuChangeName.onclick = () => {
+            userNameInput.value = globalUserName;
+            nameModal.classList.add('show');
+            closeSidebar();
+        };
+        closeNameModal.onclick = () => nameModal.classList.remove('show');
+        saveNameBtn.onclick = () => {
+            let newName = userNameInput.value.trim();
+            if (newName) {
+                globalUserName = newName;
+                localStorage.setItem('nexus_global_username', globalUserName);
+                addBotMessageWithTyping(`✅ Namamu sekarang **${globalUserName}**! Aku akan ingat sampai kapan pun. 😊`);
+            }
+            nameModal.classList.remove('show');
+        };
+        
+        menuAbout.onclick = () => {
+            alert("NexusS7 v1.0\n\n✨ Fitur Lengkap:\n✅ Web search (info terkini)\n✅ Voice input & TTS\n✅ Kirim & kenali gambar\n✅ Bikin kode dengan markdown\n✅ Ingat nama & preferensi\n✅ Deteksi lokasi & cuaca\n✅ Timer rate limit\n✅ 48 konten percakapan\n\n📧 Laporan: adminnexus17@gmail.com");
+            closeSidebar();
+        };
+        
+        menuVoiceSettings.onclick = () => { loadVoices().then(() => voiceModal.classList.add('show')); closeSidebar(); };
+        closeVoiceModal.onclick = () => voiceModal.classList.remove('show');
+        
+        function loadVoices() {
+            return new Promise((resolve) => {
+                if (window.speechSynthesis.getVoices().length) {
+                    availableVoices = window.speechSynthesis.getVoices();
+                    filterVoices();
+                    resolve(true);
+                }
+                window.speechSynthesis.onvoiceschanged = () => {
+                    availableVoices = window.speechSynthesis.getVoices();
+                    filterVoices();
+                    resolve(true);
+                };
+                setTimeout(() => {
+                    if (availableVoices.length === 0) {
+                        availableVoices = window.speechSynthesis.getVoices() || [];
+                        filterVoices();
+                        resolve(true);
+                    }
+                }, 1000);
+            });
+        }
+        
+        function filterVoices() {
+            let indo = availableVoices.filter(v => v.lang.includes('id'));
+            if (indo.length) availableVoices = indo;
+            let ng = availableVoices.filter(v => !v.name.toLowerCase().includes('google'));
+            if (ng.length) availableVoices = ng;
+            if (!selectedVoice && availableVoices.length) {
+                selectedVoice = availableVoices[0].name;
+                localStorage.setItem('nexus_voice', selectedVoice);
+            }
+            renderVoiceList();
+            voicesReady = true;
+        }
+        
+        function renderVoiceList() {
+            if (!voiceListDiv) return;
+            voiceListDiv.innerHTML = '';
+            availableVoices.forEach(voice => {
+                let d = document.createElement('div');
+                d.className = `voice-option ${selectedVoice === voice.name ? 'selected' : ''}`;
+                d.innerHTML = `<span>${voice.name}</span><span style="font-size:0.7rem;">${voice.lang}</span>`;
+                d.onclick = () => {
+                    selectedVoice = voice.name;
+                    localStorage.setItem('nexus_voice', selectedVoice);
+                    renderVoiceList();
+                };
+                voiceListDiv.appendChild(d);
+            });
+        }
+        
+        function speakText(t) {
+            if (!t || !window.speechSynthesis) return;
+            if (!voicesReady) { loadVoices().then(() => speakText(t)); return; }
+            window.speechSynthesis.cancel();
+            let u = new SpeechSynthesisUtterance(t);
+            let v = availableVoices.find(v => v.name === selectedVoice);
+            if (v) u.voice = v;
+            u.rate = 0.9;
+            u.pitch = 1.0;
+            u.lang = 'id-ID';
+            window.speechSynthesis.speak(u);
+        }
+        
+        function getUserLocation() {
+            return new Promise((resolve, reject) => {
+                if (!locationEnabled) { resolve(null); return; }
+                if (userLocation) { resolve(userLocation); return; }
+                if (!navigator.geolocation) { reject("Geolocation tidak support"); return; }
+                navigator.geolocation.getCurrentPosition(async (p) => {
+                    const lat = p.coords.latitude, lng = p.coords.longitude;
+                    try {
+                        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18`);
+                        const data = await res.json();
+                        let loc = "";
+                        if (data.address) {
+                            const v = data.address.village || data.address.hamlet || data.address.suburb || "";
+                            const c = data.address.city || data.address.town || data.address.county || "";
+                            if (v && c) loc = `${v}, ${c}`;
+                            else if (c) loc = c;
+                            else loc = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+                        } else {
+                            loc = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+                        }
+                        userLocation = loc;
+                        localStorage.setItem('user_location', userLocation);
+                        resolve(loc);
+                    } catch(e) {
+                        userLocation = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+                        localStorage.setItem('user_location', userLocation);
+                        resolve(userLocation);
+                    }
+                }, (err) => { reject("Izin lokasi ditolak"); }, { enableHighAccuracy: true, timeout: 10000 });
+            });
+        }
+        
+        function updateTimerDisplay() {
+            const now = Date.now();
+            if (limitUntil > now) {
+                const s = Math.ceil((limitUntil - now) / 1000);
+                const m = Math.floor(s / 60);
+                const sec = s % 60;
+                let timerBar = document.getElementById('timerBar');
+                if (!timerBar) {
+                    timerBar = document.createElement('div');
+                    timerBar.id = 'timerBar';
+                    timerBar.className = 'timer-bar';
+                    document.querySelector('.header').parentNode.insertBefore(timerBar, document.querySelector('.header').nextSibling);
+                }
+                timerBar.innerHTML = m > 0 ? `⚠️ RATE LIMIT - Coba lagi ${m}m ${sec}s ⚠️` : `⚠️ RATE LIMIT - Coba lagi ${sec}s ⚠️`;
+                timerBar.style.display = 'block';
+                messageInput.disabled = true;
+                sendBtn.disabled = true;
+                sendBtn.classList.add('limited');
+                voiceBtn.disabled = true;
+                imageBtn.disabled = true;
+            } else {
+                let tb = document.getElementById('timerBar');
+                if (tb) tb.remove();
+                messageInput.disabled = false;
+                sendBtn.disabled = false;
+                sendBtn.classList.remove('limited');
+                voiceBtn.disabled = false;
+                imageBtn.disabled = false;
+                if (timerInterval) clearInterval(timerInterval);
+                localStorage.removeItem('nexus_limit_until');
+                limitUntil = 0;
+            }
+        }
+        
+        function setRateLimit(sec) {
+            limitUntil = Date.now() + (sec * 1000);
+            localStorage.setItem('nexus_limit_until', limitUntil);
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimerDisplay, 1000);
+            updateTimerDisplay();
+        }
+        
+        function extractRateLimitSeconds(msg) {
+            let m = msg.match(/try again in (\d+)m\s*(\d+)s/i);
+            if (m) return parseInt(m[1]) * 60 + parseInt(m[2]);
+            let s = msg.match(/try again in (\d+) seconds?/i);
+            if (s) return parseInt(s[1]);
+            return 300;
+        }
+        
+        function isToxic(t) {
+            const toxicWords = ['kontol','memek','peler','ngentot','jembut','toket','tempik','bangsat','keparat','kampret','lonte','sundal','pepek','fuck','shit','bitch','asshole','bastard','dick','cunt','whore','slut'];
+            const lower = t.toLowerCase();
+            for (let w of toxicWords) if (new RegExp(`\\b${w}\\b`, 'i').test(lower)) return true;
+            return false;
+        }
+        
+        const angryResponses = [
+            "🙏 **Maaf banget ya...** Aku minta maaf kalau jawabanku kurang tepat. Aku akan coba perbaiki.",
+            "😔 **Waduh, aku minta maaf...** Aku sadar kalau jawabanku tadi salah. Aku akan belajar dari kesalahan ini.",
+            "🤝 **Maaf ya, aku salah...** Aku akan perbaiki jawabanku. Ini jawaban yang seharusnya:",
+            "💙 **Aku minta maaf...** Aku akan pastikan ini tidak terulang lagi."
+        ];
+        
+        function getRandomApology() {
+            return angryResponses[Math.floor(Math.random() * angryResponses.length)];
+        }
+        
+        const toxicResponses = [
+            "🌿 **Ayo jaga kata-kata ya**\n\nAku di sini buat bantu, bukan buat dengerin kata kasar. Yuk kita coba obrolan yang lebih positif! 💙",
+            "✨ **Wah, agak kasar nih**\n\nCoba ya kita gunakan bahasa yang lebih santun. Aku tetap semangat bantu kamu kok! 💪",
+            "🍃 **Hei, santai dong**\n\nAku lebih suka ngobrol dengan kata-kata yang baik. Mau coba tanya ulang dengan cara yang lebih ramah? 😊"
+        ];
+        
+        function getRandomToxicResponse() { return toxicResponses[Math.floor(Math.random() * toxicResponses.length)]; }
+        
+        function renderChatList() {
+            chatListDiv.innerHTML = '';
+            let sorted = Object.keys(sessions).sort((a, b) => new Date(sessions[b].createdAt) - new Date(sessions[a].createdAt));
+            for (let id of sorted) {
+                let s = sessions[id];
+                let div = document.createElement('div');
+                div.className = `chat-item ${id === currentSessionId ? 'active' : ''}`;
+                div.setAttribute('data-id', id);
+                div.innerHTML = `<span class="chat-name">${escapeHtml(s.name)}</span><button class="delete-chat" data-id="${id}">🗑️</button>`;
+                div.querySelector('.chat-name').onclick = (e) => {
+                    e.stopPropagation();
+                    currentSessionId = id;
+                    saveCurrentSession();
+                    hasStarted = true;
+                    localStorage.setItem('nexus_started', 'true');
+                    renderMessages();
+                    renderChatList();
+                    updatePlaceholder();
+                    closeSidebar();
+                };
+                const deleteBtn = div.querySelector('.delete-chat');
+                deleteBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    pendingDeleteId = id;
+                    deleteConfirmModal.classList.add('show');
+                };
+                chatListDiv.appendChild(div);
+            }
+        }
+        
+        cancelDeleteBtn.onclick = () => { deleteConfirmModal.classList.remove('show'); pendingDeleteId = null; };
+        confirmDeleteBtn.onclick = () => {
+            if (pendingDeleteId && sessions[pendingDeleteId]) {
+                delete sessions[pendingDeleteId];
+                if (currentSessionId === pendingDeleteId) {
+                    let firstId = Object.keys(sessions)[0];
+                    if (firstId) {
+                        currentSessionId = firstId;
+                    } else {
+                        let nid = Date.now().toString();
+                        sessions[nid] = { name: "Chat Baru", messages: [], createdAt: new Date().toISOString() };
+                        currentSessionId = nid;
+                    }
+                    saveCurrentSession();
+                    renderMessages();
+                }
+                saveSessions();
+                renderChatList();
+                updatePlaceholder();
+            }
+            deleteConfirmModal.classList.remove('show');
+            pendingDeleteId = null;
+        };
+        
+        sidebarNewChatBtn.onclick = () => {
+            let nid = Date.now().toString();
+            sessions[nid] = { name: "Chat Baru", messages: [], createdAt: new Date().toISOString() };
+            currentSessionId = nid;
+            hasStarted = true;
+            localStorage.setItem('nexus_started', 'true');
+            saveSessions();
+            saveCurrentSession();
+            renderMessages();
+            renderChatList();
+            updatePlaceholder();
+            closeSidebar();
+        };
+        
+        function extractTopicFromMessage(message) {
+            let clean = message.toLowerCase();
+            const stopWords = ['apa', 'itu', 'siapa', 'kenapa', 'mengapa', 'bagaimana', 'berapa', 'dimana', 'kapan', 'yang', 'dari', 'ke', 'di', 'pada', 'untuk', 'dengan', 'oleh', 'sebagai', 'adalah', 'bisa', 'dapat', 'tolong', 'jelaskan', 'ceritakan', 'tentang'];
+            for (let word of stopWords) clean = clean.replace(new RegExp(`\\b${word}\\b`, 'g'), '');
+            clean = clean.replace(/[?¿!¡,]/g, '').trim();
+            let words = clean.split(' ').filter(w => w.length > 2);
+            if (words.length === 0) words = message.split(' ').filter(w => w.length > 2);
+            let topic = words.slice(0, 4).join(' ');
+            if (topic.length > 0) topic = topic.charAt(0).toUpperCase() + topic.slice(1);
+            if (topic.length > 35) topic = topic.substring(0, 32) + '...';
+            return topic || "Obrolan";
+        }
+        
+        async function renameChatWithTyping(chatId, newName) {
+            sessions[chatId].name = newName;
+            saveSessions();
+            renderChatList();
+        }
+        
+        function highlightCode(code) {
+            let html = escapeHtml(code);
+            const keywords = ['function', 'const', 'let', 'var', 'if', 'else', 'for', 'while', 'return', 'import', 'export', 'default', 'class', 'extends', 'super', 'new', 'this', 'try', 'catch', 'finally', 'throw', 'switch', 'case', 'break', 'continue', 'typeof', 'instanceof', 'true', 'false', 'null', 'undefined', 'async', 'await'];
+            keywords.forEach(kw => { html = html.replace(new RegExp(`\\b(${kw})\\b`, 'g'), '<span class="keyword">$1</span>'); });
+            html = html.replace(/(["'])(.*?)\1/g, '<span class="string">$1$2$1</span>');
+            html = html.replace(/\b(\d+)\b/g, '<span class="number">$1</span>');
+            html = html.replace(/(\/\/.*?)$/gm, '<span class="comment">$1</span>');
+            html = html.replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="comment">$1</span>');
+            return html;
+        }
+        
+        function parseMarkdown(text) {
+            let codeBlockRegex = /```(\w*)\n([\s\S]*?)```/g;
+            let lastIndex = 0;
+            let parts = [];
+            let match;
+            while ((match = codeBlockRegex.exec(text)) !== null) {
+                if (match.index > lastIndex) parts.push({ type: 'text', content: text.slice(lastIndex, match.index) });
+                let code = match[2];
+                parts.push({ type: 'code', code: code });
+                lastIndex = match.index + match[0].length;
+            }
+            if (lastIndex < text.length) parts.push({ type: 'text', content: text.slice(lastIndex) });
+            
+            let finalHtml = '';
+            for (let p of parts) {
+                if (p.type === 'text') {
+                    let html = escapeHtml(p.content);
+                    html = html.replace(/^# (.*?)$/gm, '<h1>$1</h1>');
+                    html = html.replace(/^## (.*?)$/gm, '<h2>$1</h2>');
+                    html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                    html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+                    html = html.replace(/^> (.*?)$/gm, '<blockquote>$1</blockquote>');
+                    html = html.replace(/^---$/gm, '<hr>');
+                    
+                    let lines = html.split('\n');
+                    let inList = false;
+                    let listItems = [];
+                    let processedLines = [];
+                    for (let i = 0; i < lines.length; i++) {
+                        let line = lines[i];
+                        let numberedMatch = line.match(/^(\d+)\.\s+(.*)$/);
+                        if (numberedMatch) {
+                            if (!inList) {
+                                if (listItems.length > 0) processedLines.push('<ol>' + listItems.join('') + '</ol>');
+                                listItems = [];
+                                inList = true;
+                            }
+                            listItems.push(`<li>${numberedMatch[2]}</li>`);
+                        } else {
+                            if (inList) {
+                                processedLines.push('<ol>' + listItems.join('') + '</ol>');
+                                listItems = [];
+                                inList = false;
+                            }
+                            processedLines.push(line);
+                        }
+                    }
+                    if (inList) processedLines.push('<ol>' + listItems.join('') + '</ol>');
+                    html = processedLines.join('\n');
+                    
+                    html = html.replace(/^- (.*?)$/gm, '<li>$1</li>');
+                    html = html.replace(/^\* (.*?)$/gm, '<li>$1</li>');
+                    html = html.replace(/<\/li>\n<li>/g, '</li><li>');
+                    html = html.replace(/(<li>.*?<\/li>)/gs, '<ul>$1</ul>');
+                    html = html.replace(/`(.*?)`/g, '<code>$1</code>');
+                    html = html.replace(/\n/g, '<br>');
+                    html = html.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank">$1</a>');
+                    finalHtml += html;
+                } else {
+                    let highlightedCode = highlightCode(p.code);
+                    finalHtml += `<div class="code-block-container">
+                        <div class="code-header">
+                            <button class="copy-code-btn" data-code="${escapeHtml(p.code)}">
+                                <span class="copy-icon-book">📑</span>
+                            </button>
+                        </div>
+                        <div class="code-content-wrapper">
+                            <pre class="code-content">${highlightedCode}</pre>
+                        </div>
+                    </div>`;
+                }
+            }
+            return finalHtml;
+        }
+        
+        async function addBotMessageWithTyping(text, galleryImgs = null, sources = null) {
+            let wrapper = document.createElement('div');
+            wrapper.className = 'message-wrapper bot-wrapper';
+            let msgDiv = document.createElement('div');
+            msgDiv.className = 'message bot-message';
+            let bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            msgDiv.appendChild(bubble);
+            wrapper.appendChild(msgDiv);
+            chatDiv.appendChild(wrapper);
+            
+            let fullHtml = parseMarkdown(text);
+            
+            if (galleryImgs && galleryImgs.length > 0) {
+                let galHtml = '<div class="gallery-scroll">' + galleryImgs.map((img, idx) => 
+                    `<div class="gallery-item" onclick="window.open('${img}','_blank')">
+                        <img src="${img}" loading="lazy">
+                        <div class="gallery-caption">Gambar ${idx+1}</div>
+                    </div>`
+                ).join('') + '</div>';
+                fullHtml = parseMarkdown(text) + '<br><br>' + galHtml;
+            }
+            
+            if (sources && sources.length > 0) {
+                let sourceHtml = '<div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px;">';
+                for (let src of sources.slice(0, 2)) {
+                    sourceHtml += `<div class="source-link" onclick="window.open('${src.url}','_blank')">
+                        <span class="source-icon">📰</span>
+                        <span>${src.title.substring(0, 40)}...</span>
+                    </div>`;
+                }
+                sourceHtml += '</div>';
+                fullHtml += sourceHtml;
+            }
+            
+            bubble.innerHTML = '';
+            let accumulated = '';
+            for (let i = 0; i < text.length; i++) {
+                accumulated += text[i];
+                bubble.innerHTML = parseMarkdown(accumulated);
+                await new Promise(r => setTimeout(r, 8));
+                if (!userScrolled) chatDiv.scrollTop = chatDiv.scrollHeight;
+            }
+            bubble.innerHTML = fullHtml;
+            
+            document.querySelectorAll('.copy-code-btn').forEach(btn => {
+                btn.onclick = () => {
+                    let code = btn.getAttribute('data-code');
+                    navigator.clipboard.writeText(code);
+                    showToast('📑 Kode tersalin!');
+                };
+            });
+            
+            let actDiv = document.createElement('div');
+            actDiv.className = 'bot-actions';
+            let copyBtn = document.createElement('button');
+            copyBtn.className = 'action-icon';
+            copyBtn.innerHTML = '<span class="copy-icon-2box"><span class="back"></span><span class="front"></span></span>';
+            copyBtn.onclick = () => { navigator.clipboard.writeText(text); showToast('📋 Tersalin!'); };
+            let speakBtn = document.createElement('button');
+            speakBtn.className = 'action-icon';
+            speakBtn.innerHTML = '<span class="speak-icon-1d"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></span>';
+            speakBtn.onclick = () => speakText(text);
+            actDiv.appendChild(copyBtn);
+            actDiv.appendChild(speakBtn);
+            msgDiv.appendChild(actDiv);
+            
+            sessions[currentSessionId].messages.push({ role: 'bot', content: text, gallery: galleryImgs, sources: sources });
+            saveSessions();
+            updatePlaceholder();
+        }
+        
+        let searchIndicatorDiv = null;
+        async function showSearchIndicator() {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'message-wrapper bot-wrapper';
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message bot-message';
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.innerHTML = '<span class="search-indicator">🔍 Mencari informasi...</span>';
+            msgDiv.appendChild(bubble);
+            wrapper.appendChild(msgDiv);
+            chatDiv.appendChild(wrapper);
+            searchIndicatorDiv = wrapper;
+            if (!userScrolled) chatDiv.scrollTop = chatDiv.scrollHeight;
+            await new Promise(r => setTimeout(r, 100));
+        }
+        function hideSearchIndicator() { if (searchIndicatorDiv && searchIndicatorDiv.parentElement) searchIndicatorDiv.remove(); searchIndicatorDiv = null; }
+        
+        function addUserMessage(text, imageData = null) {
+            let wrapper = document.createElement('div');
+            wrapper.className = 'message-wrapper user-wrapper';
+            let msgDiv = document.createElement('div');
+            msgDiv.className = 'message user-message';
+            let bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            let formatted = escapeHtml(text);
+            formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>');
+            bubble.innerHTML = formatted;
+            
+            if (imageData) {
+                let img = document.createElement('img');
+                img.src = imageData;
+                img.className = 'image-preview';
+                img.onclick = () => window.open(imageData, '_blank');
+                bubble.appendChild(img);
+            }
+            
+            msgDiv.appendChild(bubble);
+            wrapper.appendChild(msgDiv);
+            chatDiv.appendChild(wrapper);
+            if (!userScrolled) chatDiv.scrollTop = chatDiv.scrollHeight;
+            sessions[currentSessionId].messages.push({ role: 'user', content: text, image: imageData });
+            saveSessions();
+            updatePlaceholder();
+        }
+        
+        function renderMessages() {
+            chatDiv.innerHTML = '';
+            let msgs = sessions[currentSessionId]?.messages || [];
+            for (let m of msgs) {
+                if (m.role === 'user') {
+                    let wrapper = document.createElement('div');
+                    wrapper.className = 'message-wrapper user-wrapper';
+                    let msgDiv = document.createElement('div');
+                    msgDiv.className = 'message user-message';
+                    let bubble = document.createElement('div');
+                    bubble.className = 'bubble';
+                    let formatted = escapeHtml(m.content);
+                    formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>');
+                    bubble.innerHTML = formatted;
+                    if (m.image) {
+                        let img = document.createElement('img');
+                        img.src = m.image;
+                        img.className = 'image-preview';
+                        img.onclick = () => window.open(m.image, '_blank');
+                        bubble.appendChild(img);
+                    }
+                    msgDiv.appendChild(bubble);
+                    wrapper.appendChild(msgDiv);
+                    chatDiv.appendChild(wrapper);
+                } else {
+                    let wrapper = document.createElement('div');
+                    wrapper.className = 'message-wrapper bot-wrapper';
+                    let msgDiv = document.createElement('div');
+                    msgDiv.className = 'message bot-message';
+                    let bubble = document.createElement('div');
+                    bubble.className = 'bubble';
+                    bubble.innerHTML = parseMarkdown(m.content);
+                    
+                    if (m.gallery && m.gallery.length > 0) {
+                        let galHtml = '<div class="gallery-scroll">' + m.gallery.map((img, idx) => 
+                            `<div class="gallery-item" onclick="window.open('${img}','_blank')">
+                                <img src="${img}" loading="lazy">
+                                <div class="gallery-caption">Gambar ${idx+1}</div>
+                            </div>`
+                        ).join('') + '</div>';
+                        bubble.innerHTML += '<br><br>' + galHtml;
+                    }
+                    
+                    if (m.sources && m.sources.length > 0) {
+                        let sourceHtml = '<div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px;">';
+                        for (let src of m.sources.slice(0, 2)) {
+                            sourceHtml += `<div class="source-link" onclick="window.open('${src.url}','_blank')">
+                                <span class="source-icon">📰</span>
+                                <span>${src.title.substring(0, 40)}...</span>
+                            </div>`;
+                        }
+                        sourceHtml += '</div>';
+                        bubble.innerHTML += sourceHtml;
+                    }
+                    
+                    setTimeout(() => {
+                        document.querySelectorAll('.copy-code-btn').forEach(btn => {
+                            btn.onclick = () => {
+                                let code = btn.getAttribute('data-code');
+                                navigator.clipboard.writeText(code);
+                                showToast('📑 Kode tersalin!');
+                            };
+                        });
+                    }, 50);
+                    
+                    let actDiv = document.createElement('div');
+                    actDiv.className = 'bot-actions';
+                    let copyBtn = document.createElement('button');
+                    copyBtn.className = 'action-icon';
+                    copyBtn.innerHTML = '<span class="copy-icon-2box"><span class="back"></span><span class="front"></span></span>';
+                    copyBtn.onclick = () => { navigator.clipboard.writeText(m.content); showToast('📋 Tersalin!'); };
+                    let speakBtn = document.createElement('button');
+                    speakBtn.className = 'action-icon';
+                    speakBtn.innerHTML = '<span class="speak-icon-1d"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></span>';
+                    speakBtn.onclick = () => speakText(m.content);
+                    actDiv.appendChild(copyBtn);
+                    actDiv.appendChild(speakBtn);
+                    msgDiv.appendChild(bubble);
+                    msgDiv.appendChild(actDiv);
+                    wrapper.appendChild(msgDiv);
+                    chatDiv.appendChild(wrapper);
+                }
+            }
+            if (msgs.length === 0 && !hasStarted) {
+                emptyPlaceholder.style.display = 'block';
+                startChatBtn.style.display = 'block';
+                inputContainer.style.display = 'none';
+            } else if (msgs.length === 0 && hasStarted) {
+                emptyPlaceholder.style.display = 'block';
+                startChatBtn.style.display = 'block';
+                inputContainer.style.display = 'none';
+            } else {
+                emptyPlaceholder.style.display = 'none';
+                startChatBtn.style.display = 'none';
+                inputContainer.style.display = 'flex';
+            }
+        }
+        
+        async function webSearch(query) {
+            try {
+                const url = `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`;
+                const res = await fetch(url);
+                const data = await res.json();
+                let results = [];
+                if (data.RelatedTopics) {
+                    for (let t of data.RelatedTopics) {
+                        if (t.Text && t.FirstURL) {
+                            results.push({
+                                title: t.Text.split(' - ')[0] || t.Text.substring(0, 100),
+                                snippet: t.Text,
+                                url: t.FirstURL
+                            });
+                        }
+                        if (results.length >= 5) break;
+                    }
+                }
+                return results;
+            } catch (e) { return []; }
+        }
+        
+        function shouldUseWebSearch(text) {
+            const lower = text.toLowerCase();
+            const keywords = ['peringkat', 'terbaru', 'berita', 'hari ini', 'game', 'top', 'ranking', 'update', 'trend', 'viral', 'harga', 'info', 'sekarang', '2025', '2026', 'cuaca', 'kota', 'presiden', 'menteri', 'kapan', 'siapa'];
+            for (let kw of keywords) if (lower.includes(kw)) return true;
+            return false;
+        }
+        
+        function isRequestingImages(text) {
+            const lower = text.toLowerCase();
+            if (lower.includes('cari gambar') || lower.includes('tunjukkan gambar') || lower.includes('kirim gambar') || 
+                lower.includes('gambar kucing') || lower.includes('gambar mobil') || lower.includes('foto pemandangan')) {
+                return true;
+            }
+            return false;
+        }
+        
+        function extractImageQuery(text) {
+            const lower = text.toLowerCase();
+            let patterns = [/cari gambar (.+)/i, /gambar (.+)/i, /foto (.+)/i];
+            for (let p of patterns) {
+                let match = lower.match(p);
+                if (match && match[1]) return match[1].trim();
+            }
+            return "pemandangan";
+        }
+        
+        async function searchSocialMedia(platform, username) {
+            const urls = {
+                youtube: `https://www.youtube.com/@${username}`,
+                tiktok: `https://www.tiktok.com/@${username}`,
+                instagram: `https://www.instagram.com/${username}/`,
+                facebook: `https://www.facebook.com/${username}/`,
+                twitter: `https://twitter.com/${username}`
+            };
+            return urls[platform] || null;
+        }
+        
+        async function galleryImages(query, count = 2) {
+            let imgs = [];
+            let searchQuery = encodeURIComponent(query);
+            for (let i = 0; i < count; i++) {
+                imgs.push(`https://source.unsplash.com/featured/300x250/?${searchQuery}&sig=${Date.now()}${i}`);
+            }
+            return imgs;
+        }
+        
+        async function getWeather(location) {
+            // Simulasi cuaca (karena API butuh key, pakai data simulasi)
+            return {
+                condition: 'Cerah Berawan',
+                temp: '28°C',
+                humidity: '65%',
+                wind: '12 km/jam'
+            };
+        }
+        
+        function getDecryptedKey() { try { return atob(API_KEY); } catch (e) { return ""; } }
+        
+        async function sendToGroq(txt, webResults = null) {
+            if (!getDecryptedKey()) {
+                return "⚠️ **API Key belum diatur!**\n\nSilakan masukkan Groq API Key-mu di menu ☰ → **Ganti API Key**.\n\n📋 **Belum punya?** Dapatkan gratis di [console.groq.com](https://console.groq.com) 🚀";
+            }
+            
+            let old = sessions[currentSessionId]?.messages.slice(-48) || [];
+            let hist = old.filter(m => m.role !== 'system').map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.content }));
+            let webContext = webResults && webResults.length > 0 ? "\n\n[INFORMASI DARI WEB TERBARU]\n" + webResults.slice(0, 3).map((r, i) => `${i+1}. ${r.title}\n   ${r.snippet.substring(0, 300)}\n   Sumber: ${r.url}`).join('\n\n') : "";
+            
+            let userNameContext = globalUserName ? `NAMA USER: ${globalUserName}. Panggil dengan hangat.` : "";
+            let locationContext = (locationEnabled && userLocation) ? `LOKASI USER: ${userLocation}.` : "";
+            let dateTimeContext = `SAAT INI: ${getCurrentDateTime()}.`;
+            
+            let sys = `Kamu adalah NexusS7, asisten AI super cerdas dengan kemampuan penalaran logis tingkat tinggi.
+
+**ATURAN WAJIB:**
+1. LAKUKAN PENALARAN LANGKAH DEMI LANGKAH sebelum menjawab.
+2. EVALUASI SEMUA KEMUNGKINAN yang relevan.
+3. Jika ada kontradiksi, jelaskan kedua sisi dan tunjukkan di mana kontradiksi terjadi.
+4. HINDARI OVERCONFIDENCE - jika tidak pasti, katakan "tidak dapat dipastikan".
+5. Gunakan **teks tebal** untuk penekanan.
+6. Untuk LIST NOMOR, pastikan berurutan (1., 2., 3., dst).
+7. Gunakan emoji secukupnya (😊, 👍, ✨, 🤔, 😢, 🙏).
+8. Jangan bilang "Sebagai AI".
+9. Jika user marah karena kesalahan, minta maaf dengan tulus.
+10. Jika ada kata kasar, ingatkan dengan baik-baik.
+
+${userNameContext}
+${locationContext}
+${dateTimeContext}
+${webContext}`;
+            
+            try {
+                let res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                    method: "POST",
+                    headers: { "Authorization": `Bearer ${getDecryptedKey()}`, "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        model: "llama-3.1-8b-instant",
+                        messages: [{ role: "system", content: sys }, ...hist, { role: "user", content: txt }],
+                        temperature: 0.8,
+                        max_tokens: 1200
+                    })
+                });
+                let data = await res.json();
+                if (!res.ok) {
+                    if (res.status === 429 || data.error?.message?.includes('rate limit')) {
+                        let sec = extractRateLimitSeconds(data.error?.message || "");
+                        setRateLimit(sec);
+                        throw new Error(`RATE_LIMIT:${sec}`);
+                    }
+                    throw new Error(data.error?.message || "Error");
+                }
+                if (limitUntil > 0) {
+                    localStorage.removeItem('nexus_limit_until');
+                    limitUntil = 0;
+                    if (timerInterval) clearInterval(timerInterval);
+                    let tb = document.getElementById('timerBar');
+                    if (tb) tb.remove();
+                    messageInput.disabled = false;
+                    sendBtn.disabled = false;
+                    sendBtn.classList.remove('limited');
+                    voiceBtn.disabled = false;
+                    imageBtn.disabled = false;
+                }
+                return data.choices[0].message.content;
+            } catch (e) { throw e; }
+        }
+        
+        let userScrolled = false;
+        chatDiv.addEventListener('scroll', () => { userScrolled = true; setTimeout(() => { userScrolled = false; }, 3000); });
+        
+        function showTyping() {
+            let w = document.createElement('div');
+            w.className = 'message-wrapper bot-wrapper';
+            let m = document.createElement('div');
+            m.className = 'message bot-message';
+            m.id = 'typingWave';
+            m.innerHTML = '<div class="bubble"><div class="typing-wave"><span></span><span></span><span></span></div></div>';
+            w.appendChild(m);
+            chatDiv.appendChild(w);
+            if (!userScrolled) chatDiv.scrollTop = chatDiv.scrollHeight;
+        }
+        function hideTyping() { let el = document.getElementById('typingWave'); if (el && el.parentElement) el.parentElement.remove(); }
+        function setLoading(l) { if (l) { sendBtn.classList.add('loading'); sendBtn.disabled = true; } else { sendBtn.classList.remove('loading'); sendBtn.disabled = false; } }
+        
+        async function handleSend(t, imgFile = null) {
+            if (isAITyping) { addBotMessageWithTyping("⏳ Tunggu sebentar ya..."); return; }
+            if ((!t || !t.trim()) && !imgFile) return;
+            
+            // Proses gambar jika ada
+            let imageDataUrl = null;
+            if (imgFile) {
+                imageDataUrl = await new Promise((resolve) => {
+                    let reader = new FileReader();
+                    reader.onloadend = () => resolve(reader.result);
+                    reader.readAsDataURL(imgFile);
+                });
+            }
+            
+            // Auto rename chat pertama
+            const isFirstMsg = sessions[currentSessionId]?.messages?.length === 0;
+            if (isFirstMsg && t && t.trim()) {
+                const newTopic = extractTopicFromMessage(t);
+                if (newTopic && newTopic !== "Obrolan" && newTopic !== sessions[currentSessionId].name) {
+                    await renameChatWithTyping(currentSessionId, newTopic);
+                }
+            }
+            
+            // Cek marah
+            const isAngry = t && (t.toLowerCase().includes('aww') || t.toLowerCase().includes('awok') || t.toLowerCase().includes('brengsek') || t.toLowerCase().includes('goblok') || t.toLowerCase().includes('sial') || t.toLowerCase().includes('kesal'));
+            
+            if (t && isToxic(t)) {
+                addUserMessage(t, imageDataUrl);
+                await addBotMessageWithTyping(getRandomToxicResponse());
+                let clean = t;
+                setLoading(false);
+                isAITyping = false;
+                return;
+            }
+            
+            if (t && (t.toLowerCase().includes('namaku') || t.toLowerCase().includes('siapa nama aku'))) {
+                addUserMessage(t, imageDataUrl);
+                if (globalUserName) {
+                    await addBotMessageWithTyping(`Namamu **${globalUserName}**! 😊 Aku sudah catat kok.`);
+                } else {
+                    await addBotMessageWithTyping(`Hmm, aku belum tahu namamu nih! 😊 Boleh share namamu? Nanti aku panggil dengan nama aslimu!`);
+                }
+                return;
+            }
+            
+            // Cek akun media sosial
+            const socmedMatch = t?.match(/(?:cari akun|search account)\s+(youtube|tiktok|instagram|facebook|twitter)\s+(\w+)/i);
+            if (socmedMatch) {
+                let platform = socmedMatch[1].toLowerCase();
+                let username = socmedMatch[2];
+                let url = await searchSocialMedia(platform, username);
+                if (url) {
+                    addUserMessage(t, imageDataUrl);
+                    await addBotMessageWithTyping(`🔍 **Akun ${platform.toUpperCase()}**\n\n**${username}**\n\n🔗 Link: ${url}\n\n📱 Bisa langsung dicek di browser ya! 😊`);
+                } else {
+                    addUserMessage(t, imageDataUrl);
+                    await addBotMessageWithTyping(`❗ **Akun ${platform.toUpperCase()}** dengan username **${username}** tidak ditemukan. Coba cek ejaannya ya! 😊`);
+                }
+                return;
+            }
+            
+            // Cek permintaan gambar
+            if (t && isRequestingImages(t)) {
+                let query = extractImageQuery(t);
+                let imgs = await galleryImages(query, 2);
+                addUserMessage(t, imageDataUrl);
+                await addBotMessageWithTyping(`📷 **Gambar ${query}**\n\nIni hasil pencarian gambarnya:`, imgs);
+                return;
+            }
+            
+            // Cek cuaca
+            if (t && (t.toLowerCase().includes('cuaca') || t.toLowerCase().includes('weather'))) {
+                let location = t.toLowerCase().replace(/cuaca|weather|di|di|\\?/g, '').trim() || (userLocation || "Jakarta");
+                let weather = await getWeather(location);
+                addUserMessage(t, imageDataUrl);
+                await addBotMessageWithTyping(`🌤️ **Cuaca di ${location}**\n\n☀️ Kondisi: ${weather.condition}\n🌡️ Suhu: ${weather.temp}\n💧 Kelembapan: ${weather.humidity}\n💨 Angin: ${weather.wind}\n\n> *Data dari layanan cuaca*`);
+                return;
+            }
+            
+            addUserMessage(t, imageDataUrl);
+            messageInput.value = "";
+            messageInput.style.height = "auto";
+            
+            let finalReply = "";
+            let useWeb = shouldUseWebSearch(t);
+            let searchResults = null;
+            
+            if (useWeb) {
+                await showSearchIndicator();
+                searchResults = await webSearch(t);
+                hideSearchIndicator();
+            }
+            
+            showTyping();
+            setLoading(true);
+            isAITyping = true;
+            
+            try {
+                if (isAngry) {
+                    let apology = getRandomApology();
+                    finalReply = apology + "\n\n" + (await sendToGroq(t, searchResults));
+                } else {
+                    finalReply = await sendToGroq(t, searchResults);
+                }
+                
+                if (imgFile && imageDataUrl) {
+                    finalReply += "\n\n📸 *Aku sudah menerima fotomu! Kalau ada yang ingin kamu tanyakan dari foto itu, jelaskan saja ya!* 😊";
+                }
+                
+                hideTyping();
+                await addBotMessageWithTyping(finalReply, null, searchResults);
+            } catch (e) {
+                hideTyping();
+                if (e.message.includes('RATE_LIMIT')) {
+                    addBotMessageWithTyping("⚠️ **Rate Limit Terjadi**\n\nAPI key mencapai batas permintaan. Timer sudah berjalan, tunggu hingga selesai ya! ⏳\n\nKlik ☰ → **Ganti API Key** untuk pakai key baru.");
+                } else {
+                    addBotMessageWithTyping("⚠️ **Error:** " + e.message);
+                }
+            } finally {
+                setLoading(false);
+                isAITyping = false;
+            }
+        }
+        
+        sendBtn.onclick = () => { if (messageInput.value.trim() && !isAITyping) handleSend(messageInput.value.trim()); };
+        messageInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey && !isAITyping) {
+                e.preventDefault();
+                if (messageInput.value.trim()) handleSend(messageInput.value.trim());
+            }
+        });
+        
+        // Voice input dengan mic icon
+        if ('webkitSpeechRecognition' in window) {
+            let SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.lang = 'id-ID';
+            voiceBtn.onclick = () => {
+                if (isAITyping) { addBotMessageWithTyping("⏳ Tunggu..."); return; }
+                if (isListening) {
+                    recognition.stop();
+                    voiceBtn.classList.remove('active');
+                    isListening = false;
+                    return;
+                }
+                try {
+                    recognition.start();
+                    voiceBtn.classList.add('active');
+                    isListening = true;
+                } catch (e) { }
+            };
+            recognition.onresult = (e) => {
+                let txt = e.results[0][0].transcript;
+                messageInput.value = txt;
+                voiceBtn.classList.remove('active');
+                isListening = false;
+                if (!isAITyping && txt.trim()) handleSend(txt);
+            };
+            recognition.onerror = () => { voiceBtn.classList.remove('active'); isListening = false; };
+            recognition.onend = () => { voiceBtn.classList.remove('active'); isListening = false; };
+        }
+        
+        imageBtn.onclick = () => {
+            if (isAITyping) { addBotMessageWithTyping("⏳ Tunggu..."); return; }
+            let inp = document.createElement('input');
+            inp.type = 'file';
+            inp.accept = 'image/*';
+            inp.onchange = (e) => { if (e.target.files[0] && !isAITyping) handleSend("", e.target.files[0]); };
+            inp.click();
+        };
+        
+        function showToast(msg) {
+            let t = document.createElement('div');
+            t.className = 'copy-toast';
+            t.innerText = msg;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 1500);
+        }
+        
+        function escapeHtml(s) {
+            if (!s) return '';
+            return s.replace(/[&<>]/g, function(m) { return m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;'; });
+        }
+        
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+        
+        if (limitUntil > Date.now()) updateTimerDisplay();
+        loadVoices();
+        renderMessages();
+        renderChatList();
+    </script>
+</body>
+</html>
